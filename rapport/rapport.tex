@@ -73,34 +73,33 @@
 
 \section{Introduction}
 
-Ce projet porte sur la classification de tweets liés à la science, à partir du dataset SciTweets~\cite{hafid2022scitweets}. Ce dataset contient 1~140 tweets annotés manuellement, collectés sur Twitter par des chercheurs du LIRMM et du GESIS en 2022.
+Notre projet porte sur la classification de tweets en lien avec la science, à partir du dataset SciTweets~\cite{hafid2022scitweets} qui regroupe 1\,140 tweets annotés manuellement et collectés sur Twitter par des chercheurs du LIRMM et du GESIS en 2022.
 
-On cherche à distinguer trois grandes catégories de tweets scientifiques, ce qui nous donne trois tâches de classification :
+Le dataset couvre trois grandes catégories de contenu scientifique, d'où les trois tâches qu'on a traitées. T1, c'est simplement détecter si un tweet parle de science ou pas (SCI vs NON-SCI). T2 va un cran plus loin : parmi les tweets SCI, est-ce qu'on a une affirmation ou une citation (\{CLAIM, REF\}), ou juste du contexte (\{CONTEXT\}) ? Et T3 cherche à aller encore plus fin en distinguant CLAIM et CONTEXT séparément, même si en pratique la classe REF disparait des données comme on le verra en section~\ref{sec:t3}.
 
-\begin{itemize}[noitemsep]
-  \item \textbf{Tâche 1} : distinguer les tweets qui parlent de science (SCI) de ceux qui n'en parlent pas (NON-SCI)
-  \item \textbf{Tâche 2} : parmi les tweets SCI, séparer ceux qui font une affirmation ou citent une source (\{CLAIM, REF\}) de ceux qui donnent juste du contexte (\{CONTEXT\})
-  \item \textbf{Tâche 3} : aller plus loin et distinguer CLAIM, REF et CONTEXT séparément
-\end{itemize}
-
-Pour chaque tâche, on a testé plusieurs algorithmes classiques vus en cours (SVM, Random Forest, Régression Logistique, Naïve Bayes, Arbre de décision, K-NN) avec une validation croisée à 10 folds. On a aussi regardé l'impact du prétraitement du texte et des techniques de gestion du déséquilibre de classes.
+On a testé six classifieurs classiques vus en cours (SVM, Random Forest, Régression Logistique, Naïve Bayes, Arbre de décision, K-NN) avec une validation croisée à 10 folds. On a aussi regardé l'influence du prétraitement et essayé de gérer le déséquilibre des classes, qui nous a causé des ennuis sur T2 notamment.
 
 \section{Données et prétraitement}
 
 \subsection{Description du dataset}
 
-Le fichier source est un TSV avec 6 colonnes : l'identifiant du tweet, le texte, et quatre colonnes de labels binaires (\texttt{science\_related}, \texttt{scientific\_claim}, \texttt{scientific\_reference}, \texttt{scientific\_context}). Un tweet peut avoir plusieurs labels à 1 en même temps.
+Le fichier source est un TSV à 6 colonnes : l'id du tweet, le texte brut, et quatre colonnes de labels binaires (\texttt{science\_related}, \texttt{scientific\_claim}, \texttt{scientific\_reference}, \texttt{scientific\_context}). Un tweet peut avoir plusieurs labels actifs en même temps, ce qui complique un peu la construction des tâches.
 
-Pour construire les labels de chaque tâche on a procédé comme ça :
-\begin{itemize}[noitemsep]
-  \item T1 : on prend directement \texttt{science\_related}
-  \item T2 : CLAIM\_REF si \texttt{claim=1} ou \texttt{ref=1}, sinon CONTEXT (uniquement pour les tweets SCI)
-  \item T3 : on garde seulement les tweets avec un seul label à 1 (tweets mono-label)
-\end{itemize}
+Pour T1 on utilise directement \texttt{science\_related}. Pour T2, on fusionne CLAIM et REF en une seule classe CLAIM\_REF (si \texttt{claim=1} ou \texttt{ref=1}), tout le reste devient CONTEXT, mais uniquement sur les tweets SCI. Pour T3, on filtre pour ne garder que les tweets avec exactement un seul label à 1.
+
+\subsection{Analyse exploratoire}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../figures/fig_text_analysis.png}
+  \caption{Analyse du texte : distribution de la longueur et mots les plus fréquents par classe (T1).}
+\end{figure}
+
+On voit assez clairement que les tweets SCI tendent à être un peu plus longs, et surtout leur vocabulaire est bien plus technique — \textit{research}, \textit{study}, \textit{data} reviennent tout le temps. C'est ce qui nous a conforté dans l'idée d'utiliser du TF-IDF avec des bigrammes.
 
 \subsection{Déséquilibre des classes}
 
-C'est un point important qu'on a repéré dès l'exploration des données. Les classes sont très déséquilibrées, surtout en T2 :
+Le déséquilibre aurait pu influencer tout ce qu'on allait faire ensuite, donc on l'a regardé assez tôt. T1 reste gérable avec un 2:1, mais T2 c'est une autre histoire — 33 tweets CONTEXT pour 342 CLAIM\_REF, du coup les modèles ont vite tendance à complètement ignorer la classe minoritaire.
 
 \begin{table}[H]
   \centering
@@ -116,25 +115,17 @@ C'est un point important qu'on a repéré dès l'exploration des données. Les c
   \end{tabular}
 \end{table}
 
-Pour T3, on a aussi remarqué que la classe REF est absente des tweets mono-label (tous les tweets REF sont aussi CLAIM ou CONTEXT). Du coup T3 devient en pratique une tâche binaire.
+Pour T3, on s'est rendus compte d'un truc un peu inattendu : aucun tweet avec REF=1 n'est mono-label, ils ont tous au moins un autre label en même temps. Du coup T3 devient de facto une classification binaire CLAIM vs CONTEXT sur 157 tweets seulement.
 
 \subsection{Nettoyage du texte}
 
-Les tweets bruts contiennent des éléments assez spécifiques à Twitter qu'on a normalisés :
+Les tweets bruts sont assez bruyants : plein de liens, de mentions, de hashtags. On a donc mis tout en minuscules, remplacé les URLs par \texttt{url} (ce qui compte c'est qu'il y en a une, pas laquelle), les mentions \texttt{@user} par \texttt{user}, et on a gardé les mots des hashtags en enlevant juste le \texttt{\#}. Les caractères spéciaux et emojis sont supprimés.
 
-\begin{itemize}[noitemsep]
-  \item mise en minuscules
-  \item URLs remplacées par le token \texttt{url} (la présence d'une URL est utile, son contenu exact non)
-  \item mentions \texttt{@user} remplacées par \texttt{user}
-  \item hashtags : on enlève juste le \texttt{\#}, le mot reste
-  \item caractères spéciaux et emojis supprimés
-\end{itemize}
-
-On a ensuite vectorisé avec TF-IDF en gardant unigrammes et bigrammes (\texttt{ngram\_range=(1,2)}) et un max de 12~000 features. On a utilisé \texttt{sublinear\_tf=True} pour atténuer l'effet des mots très fréquents.
+On vectorise esuite avec TF-IDF sur les unigrammes + bigrammes (\texttt{ngram\_range=(1,2)}), vocabulaire plafonné a 12\,000 features, et \texttt{sublinear\_tf=True} pour atténuer les mots trop fréquents.
 
 \subsection{Impact du prétraitement}
 
-On a testé plusieurs configurations pour voir ce qui marchait le mieux. Le résultat nous a un peu surpris :
+On a testé quelques variantes de prétraitement pour voir laquelle donnait les meilleurs résultats. Ce qu'on a trouvé nous a un peu surpris :
 
 \begin{table}[H]
   \centering
@@ -152,19 +143,27 @@ On a testé plusieurs configurations pour voir ce qui marchait le mieux. Le rés
   \end{tabular}
 \end{table}
 
-Supprimer les stop words dégrade les résultats. En y réfléchissant c'est logique : sur des tweets courts (une vingtaine de mots en moyenne), des mots comme « not » ou « no » sont vraiment discriminants pour détecter des affirmations scientifiques. La lemmatisation récupère une partie du gain mais ne dépasse pas la baseline.
+Enlever les stop words fait perdre presque 4 points de F1-macro, ce qui peut sembler bizarre. Mais sur des tweets à une vingtaine de mots en moyenne, des mots comme « not » ou « no » sont vraiment porteurs de sens pour distinguer une affirmation d'un simple commentaire. La lemmatisation aide un peu mais ne repasse pas la baseline.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.6\textwidth]{../figures/fig_preprocessing_vocab.png}
-  \caption{Taille du vocabulaire selon la configuration de prétraitement.}
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../figures/fig_preprocessing_vocab.png}
+    \caption{Taille du vocabulaire selon la configuration.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{../figures/fig_impact_preprocessing.png}
+    \caption{Impact sur le F1-macro (LinearSVC, T1).}
+  \end{subfigure}
+  \caption{Analyse du prétraitement.}
 \end{figure}
 
 \section{Résultats — Tâche 1 : SCI vs NON-SCI}
 
 \subsection{Comparaison des modèles}
 
-On a utilisé une validation croisée à 10 folds sur le jeu d'entraînement, puis évalué le meilleur modèle sur le jeu de test (80/20, split stratifié).
+On a utilisé une validation croisée à 10 folds pour entraîner, puis on a évalué sur un jeu de test mis de côté dès le départ (split 80/20 stratifié).
 
 \begin{table}[H]
   \centering
@@ -177,30 +176,26 @@ On a utilisé une validation croisée à 10 folds sur le jeu d'entraînement, pu
     \best{Random Forest} & \best{0.816} & \best{0.757} & 0.638 & 0.798 \\
     Decision Tree & 0.785 & 0.754 & \best{0.667} & 0.784 \\
     Logistic Regression & 0.754 & 0.733 & 0.659 & 0.759 \\
-    K-NN & 0.614 & 0.527 & 0.323 & 0.596 \\
-    Naïve Bayes & 0.671 & 0.402 & 0.000 & 0.539 \\
-    LinearSVC & 0.408 & 0.368 & 0.526 & 0.314 \\
+    K-NN (k=5) & 0.614 & 0.527 & 0.323 & 0.596 \\
+    Naive Bayes (Complement) & 0.671 & 0.402 & 0.000 & 0.539 \\
+    SVM (LinearSVC) & 0.408 & 0.368 & 0.526 & 0.314 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.52\textwidth}
-    \includegraphics[width=\textwidth]{../figures/fig_t1_benchmark.png}
-    \caption{Comparaison en validation croisée}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.44\textwidth}
-    \includegraphics[width=\textwidth]{../figures/fig_t1_confusion_best.png}
-    \caption{Matrice de confusion — Random Forest}
-  \end{subfigure}
-  \caption{Tâche 1 — Résultats.}
+  \includegraphics[width=0.65\textwidth]{../figures/fig_t1_benchmark.png}
+  \caption{T1 — Distribution du F1-macro en validation croisée 10-folds (boîtes à moustaches). La Régression Logistique présente la médiane la plus haute en CV.}
 \end{figure}
 
-Le Random Forest donne le meilleur F1-macro global (0.757). Le Naïve Bayes prédit tout NON-SCI (F1-SCI = 0.000), il n'arrive pas à gérer le déséquilibre 2:1. Le LinearSVC se comporte bizarrement avec un F1-macro très bas, probablement à cause de la combinaison avec les méta-features.
+En CV la Régression Logistique a la médiane la plus haute, mais sur le jeu de test c'est le Random Forest qui passe devant (F1-macro = 0.757) — l'écart est faible et s'explique par la variabilité d'un seul split. Le Naïve Bayes n'arrive pas du tout à détecter les tweets SCI (F1-SCI = 0.000), il prédit tout en NON-SCI. Le LinearSVC chute dès qu'on rajoute des méta-features, alors que tout seul sur la config baseline il montait à 0.836 — meilleur score qu'on ait eu sur T1.
 
-On note aussi que le LinearSVC seul (sans méta-features, config baseline) donne un F1-macro de 0.836, ce qui est le meilleur résultat observé sur T1. Ça montre que les méta-features n'aident pas forcément.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\textwidth]{../figures/fig_t1_pca.png}
+  \caption{T1 — Projection PCA des vecteurs TF-IDF (2 composantes principales). On observe une séparation partielle entre SCI et NON-SCI.}
+\end{figure}
 
 \subsection{Gestion du déséquilibre}
 
@@ -218,54 +213,70 @@ On note aussi que le LinearSVC seul (sans méta-features, config baseline) donne
   \end{tabular}
 \end{table}
 
-\texttt{class\_weight=balanced} est la meilleure option ici. SMOTE est légèrement moins bon, probablement parce que créer des tweets synthétiques dans un espace TF-IDF de 12~000 dimensions ça ne donne pas des vecteurs très représentatifs.
+\texttt{class\_weight=balanced} gagne devant SMOTE, et c'est pas vraiment une surprise. Interpoler des tweets dans un espace TF-IDF de 12\,000 dimensions ça donne des exemples synthétiques assez peu réalistes, alors que la pondération touche directement à la loss sans modifier les données.
 
 \section{Résultats — Tâches 2 et 3}
 
 \subsection{Tâche 2 : \{CLAIM, REF\} vs \{CONTEXT\}}
 
-C'est de loin la tâche la plus difficile à cause du ratio 1:10. Sans pondération, tous les modèles prédisent systématiquement CLAIM\_REF (ça leur donne 91\% d'accuracy mais F1-CONTEXT = 0.000).
+T2 c'est clairement la tâche la plus dure. Le ratio 10:1 fait que sans aucune correction, tous les modèles convergent vers « tout prédire CLAIM\_REF » — ce qui donne 91\% d'accuracy tout en ratant complètement les tweets CONTEXT. C'est un exemple qui nous a montré que l'accuracy ne veut rien dire.
 
 \begin{table}[H]
   \centering
-  \caption{T2 — Résultats et impact du rééchantillonnage}
+  \caption{T2 — Benchmark des modèles (class\_weight=balanced)}
   \label{tab:t2}
-  \begin{tabular}{lcccc|lcc}
+  \begin{tabular}{lcccc}
     \toprule
-    \multicolumn{5}{c|}{\textbf{Benchmark (class\_weight=balanced)}} & \multicolumn{3}{c}{\textbf{Rééchantillonnage (LR)}} \\
-    Modèle & Acc. & F1-mac. & F1-CTX & F1-CR & Stratégie & F1-mac. & F1-CTX \\
+    Modèle & Accuracy & F1-macro & F1-CONTEXT & F1-CLAIM\_REF \\
     \midrule
-    \best{Logistic Reg.} & 0.880 & \best{0.667} & \best{0.400} & 0.933 & Aucune & 0.476 & 0.000 \\
-    Decision Tree & 0.827 & 0.640 & 0.381 & 0.899 & \best{class\_weight} & \best{0.819} & \best{0.667} \\
-    LinearSVC & 0.907 & 0.476 & 0.000 & 0.951 & SMOTE & 0.789 & 0.615 \\
-    Naïve Bayes & 0.907 & 0.476 & 0.000 & 0.951 & & & \\
+    \best{Logistic Reg.} & 0.880 & \best{0.667} & \best{0.400} & 0.933 \\
+    Decision Tree & 0.827 & 0.640 & 0.381 & 0.899 \\
+    Naive Bayes & 0.907 & 0.476 & 0.000 & 0.951 \\
+    SVM & 0.907 & 0.476 & 0.000 & 0.951 \\
+    Random Forest & 0.907 & 0.476 & 0.000 & 0.951 \\
+    K-NN & 0.907 & 0.476 & 0.000 & 0.951 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+\begin{table}[H]
+  \centering
+  \caption{T2 — Impact du rééchantillonnage (Logistic Regression)}
+  \begin{tabular}{lcc}
+    \toprule
+    Stratégie & F1-macro & F1-CONTEXT \\
+    \midrule
+    Aucune & 0.476 & 0.000 \\
+    \best{class\_weight=balanced} & \best{0.819} & \best{0.667} \\
+    SMOTE & 0.789 & 0.615 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La LR avec \texttt{class\_weight=balanced} est la seule à détecter une partie des CONTEXT (recall $\approx$ 0.43). Les quatre autres — Naïve Bayes, SVM, RF, K-NN — restent à zéro sur CONTEXT même avec pondération, le signal est trop noyé dans la masse de CLAIM\_REF.
+
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.42\textwidth]{../figures/fig_t2_confusion.png}
-  \caption{T2 — Matrice de confusion (Logistic Regression, class\_weight=balanced).}
+  \includegraphics[width=0.55\textwidth]{../figures/fig_t2_pca.png}
+  \caption{T2 — Projection PCA des vecteurs TF-IDF. La classe CONTEXT (très minoritaire) est difficile à séparer linéairement de CLAIM\_REF.}
 \end{figure}
 
-La Régression Logistique avec \texttt{class\_weight=balanced} est la seule à vraiment détecter les tweets CONTEXT (recall $\approx$ 0.43). Le SVM et Naïve Bayes restent bloqués à F1-CTX = 0.000 même avec pondération dans cette configuration.
+\subsection{Tâche 3 : CLAIM vs CONTEXT}
+\label{sec:t3}
 
-\subsection{Tâche 3 : CLAIM vs REF vs CONTEXT}
-
-Comme dit plus haut, la classe REF est absente en pratique (pas de tweet mono-label REF). T3 est donc une classification binaire CLAIM vs CONTEXT sur 157 tweets.
+Comme dit plus haut, REF disparaît quand on filtre les tweets mono-label — tous les REF=1 ont aussi un autre label actif. Du coup T3 est en pratique une classification binaire CLAIM vs CONTEXT sur 157 tweets.
 
 \begin{table}[H]
   \centering
-  \caption{T3 — F1-macro par modèle}
+  \caption{T3 — F1-macro par modèle (CLAIM vs CONTEXT)}
   \label{tab:t3}
   \begin{tabular}{lcccc}
     \toprule
     Modèle & Accuracy & F1-macro & F1-CLAIM & F1-CONTEXT \\
     \midrule
-    \best{LinearSVC} & \best{0.906} & \best{0.869} & \best{0.939} & \best{0.800} \\
+    \best{SVM (LinearSVC)} & \best{0.906} & \best{0.869} & \best{0.939} & \best{0.800} \\
     \best{Logistic Reg.} & \best{0.906} & \best{0.869} & \best{0.939} & \best{0.800} \\
-    Naïve Bayes & 0.875 & 0.845 & 0.913 & 0.778 \\
+    Naive Bayes & 0.875 & 0.845 & 0.913 & 0.778 \\
     K-NN & 0.875 & 0.845 & 0.913 & 0.778 \\
     Decision Tree & 0.875 & 0.795 & 0.923 & 0.667 \\
     Random Forest & 0.781 & 0.439 & 0.877 & 0.000 \\
@@ -275,19 +286,11 @@ Comme dit plus haut, la classe REF est absente en pratique (pas de tweet mono-la
 
 \begin{figure}[H]
   \centering
-  \begin{subfigure}[b]{0.38\textwidth}
-    \includegraphics[width=\textwidth]{../figures/fig_t3_confusion.png}
-    \caption{Matrice de confusion — LinearSVC}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.58\textwidth}
-    \includegraphics[width=\textwidth]{../figures/fig_features_all_tasks.png}
-    \caption{Features les plus importantes par tâche}
-  \end{subfigure}
-  \caption{Tâche 3 — Résultats.}
+  \includegraphics[width=0.55\textwidth]{../figures/fig_t3_pca.png}
+  \caption{T3 — Projection PCA. Les classes CLAIM et CONTEXT sont mieux séparées qu'en T2, ce qui explique les meilleurs scores.}
 \end{figure}
 
-SVM et LR font exactement pareil (F1 = 0.869). Random Forest échoue encore sur CONTEXT (F1 = 0.000), le vote majoritaire est trop écrasé par la classe CLAIM.
+SVM et LR arrivent exactement au même score (F1-macro = 0.869), ce qui laisse penser qu'ils tracent à peu près les mêmes frontières dans l'espace TF-IDF. Le Random Forest lui écrase encore la classe minoritaire (F1-CONTEXT = 0.000) : avec 124 CLAIM contre 33 CONTEXT le vote majoritaire des arbres ne laisse aucune chance.
 
 \section{Discussion}
 
@@ -299,32 +302,38 @@ SVM et LR font exactement pareil (F1 = 0.869). Random Forest échoue encore sur 
   \caption{F1-macro par modèle et par tâche.}
 \end{figure}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../figures/fig_confusion_all.png}
+  \caption{Matrices de confusion — meilleur modèle par tâche selon la validation croisée : Logistic Regression (T1, T2) et K-NN (T3).}
+\end{figure}
+
 \begin{table}[H]
   \centering
-  \caption{Synthèse — F1-macro par tâche}
+  \caption{Synthèse — F1-macro par tâche (meilleur modèle par tâche)}
   \begin{tabular}{lcccc}
     \toprule
     Modèle & T1 & T2 & T3 & Moyenne \\
     \midrule
-    LinearSVC & 0.368 & 0.476 & \best{0.869} & 0.571 \\
     \best{Logistic Reg.} & 0.733 & \best{0.667} & \best{0.869} & \best{0.756} \\
     Decision Tree & \best{0.754} & 0.640 & 0.795 & 0.730 \\
     Random Forest & 0.757 & 0.476 & 0.439 & 0.557 \\
-    Naïve Bayes & 0.402 & 0.476 & 0.845 & 0.574 \\
     K-NN & 0.527 & 0.476 & 0.845 & 0.616 \\
+    Naive Bayes & 0.402 & 0.476 & 0.845 & 0.574 \\
+    SVM (LinearSVC) & 0.368 & 0.476 & \best{0.869} & 0.571 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{Ce qu'on en retient}
 
-\textbf{Sur le choix du modèle.} La Régression Logistique est clairement le meilleur choix si on veut un seul modèle qui marche sur les 3 tâches (moyenne F1 = 0.756). Le Random Forest est le meilleur sur T1 mais très mauvais sur T2 et T3. Le LinearSVC dépend beaucoup de la configuration.
+Si on devait retenir un seul modèle pour les trois tâches, ce serait la Régression Logistique (F1 moyen de 0.756). Le Random Forest s'en sort bien sur T1 mais s'effondre dès qu'il y a du déséquilibre. Le LinearSVC est très dépendant de la config, notamment de si on lui passe des méta-features ou pas.
 
-\textbf{Sur le prétraitement.} On ne s'attendait pas à ça mais garder les stop words est mieux. Sur des textes aussi courts que des tweets, supprimer des mots comme « not » ou « no » fait vraiment perdre de l'information.
+Sur le prétraitement, la leçon principale c'est de garder les stop words. Sur des tweets aussi courts, chaque mot compte — même « not » ou « no ».
 
-\textbf{Sur le déséquilibre.} T2 est vraiment le cas problématique. Sans \texttt{class\_weight=balanced}, les modèles ignorent complètement la classe CONTEXT. C'est un biais classique mais ici c'est très visible à cause du ratio 1:10. SMOTE fonctionne mais moins bien que la pondération directe.
+T2 reste le cas le plus problématique. Le \texttt{class\_weight=balanced} est clairement la meilleure solution qu'on ait testée. SMOTE marche aussi mais moins bien, sans doute parce que générer des exemples par interpolation dans un espace à 12\,000 dimensions ça ne donne pas des tweets très cohérents.
 
-\textbf{Sur T3.} L'absence de la classe REF est une limite du dataset lui-même : tous les tweets avec REF=1 ont aussi un autre label. Ca change fondamentalement la tâche par rapport à ce qui était prévu.
+Pour T3, le fait qu'elle soit binaire plutôt que ternaire est une vraie limite du dataset, pas de nos choix. Les bons scores de SVM et LR (F1 $\approx$ 0.87) sont en partie dûs à cette simplification, c'est important de le garder en tête.
 
 \begin{thebibliography}{9}
 \bibitem{hafid2022scitweets}
