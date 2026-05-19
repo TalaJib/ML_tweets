@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.3.29)  19 MAY 2026 19:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2024.3.29)  19 MAY 2026 22:19
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -501,76 +501,76 @@ LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 86
  (/usr/local/texlive/2024/texmf-dist/tex/latex/base/t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
 )
-<../figures/fig_text_analysis.png, id=102, 794.97pt x 289.08pt>
+<../figures/fig_text_analysis.png, id=101, 794.97pt x 289.08pt>
 File: ../figures/fig_text_analysis.png Graphic file (type png)
 <use ../figures/fig_text_analysis.png>
 Package pdftex.def Info: ../figures/fig_text_analysis.png  used on input line 94.
 (pdftex.def)             Requested size: 362.77264pt x 131.91977pt.
  [2 <../figures/fig_text_analysis.png>]
-<../figures/fig_preprocessing_vocab.png, id=113, 650.43pt x 289.08pt>
+<../figures/fig_preprocessing_vocab.png, id=114, 650.43pt x 289.08pt>
 File: ../figures/fig_preprocessing_vocab.png Graphic file (type png)
 <use ../figures/fig_preprocessing_vocab.png>
-Package pdftex.def Info: ../figures/fig_preprocessing_vocab.png  used on input line 151.
+Package pdftex.def Info: ../figures/fig_preprocessing_vocab.png  used on input line 147.
 (pdftex.def)             Requested size: 232.17242pt x 103.18651pt.
-<../figures/fig_impact_preprocessing.png, id=114, 650.43pt x 289.08pt>
+<../figures/fig_impact_preprocessing.png, id=115, 650.43pt x 289.08pt>
 File: ../figures/fig_impact_preprocessing.png Graphic file (type png)
 <use ../figures/fig_impact_preprocessing.png>
-Package pdftex.def Info: ../figures/fig_impact_preprocessing.png  used on input line 156.
+Package pdftex.def Info: ../figures/fig_impact_preprocessing.png  used on input line 152.
 (pdftex.def)             Requested size: 232.17242pt x 103.18651pt.
- [3 <../figures/fig_preprocessing_vocab.png> <../figures/fig_impact_preprocessing.png>]
-<../figures/fig_t1_benchmark.png, id=126, 462.528pt x 346.896pt>
+<../figures/fig_t1_benchmark.png, id=116, 462.528pt x 346.896pt>
 File: ../figures/fig_t1_benchmark.png Graphic file (type png)
 <use ../figures/fig_t1_benchmark.png>
-Package pdftex.def Info: ../figures/fig_t1_benchmark.png  used on input line 188.
+Package pdftex.def Info: ../figures/fig_t1_benchmark.png  used on input line 184.
 (pdftex.def)             Requested size: 314.40001pt x 235.81204pt.
-<../figures/fig_t1_pca.png, id=127, 1011.78pt x 361.35pt>
+ [3 <../figures/fig_preprocessing_vocab.png> <../figures/fig_impact_preprocessing.png>]
+<../figures/fig_t1_pca.png, id=128, 1011.78pt x 361.35pt>
 File: ../figures/fig_t1_pca.png Graphic file (type png)
 <use ../figures/fig_t1_pca.png>
-Package pdftex.def Info: ../figures/fig_t1_pca.png  used on input line 196.
+Package pdftex.def Info: ../figures/fig_t1_pca.png  used on input line 192.
 (pdftex.def)             Requested size: 290.22107pt x 103.65298pt.
  [4 <../figures/fig_t1_benchmark.png> <../figures/fig_t1_pca.png>]
-<../figures/fig_t2_pca.png, id=137, 1011.78pt x 361.35pt>
+<../figures/fig_t2_pca.png, id=138, 1011.78pt x 361.35pt>
 File: ../figures/fig_t2_pca.png Graphic file (type png)
 <use ../figures/fig_t2_pca.png>
-Package pdftex.def Info: ../figures/fig_t2_pca.png  used on input line 260.
+Package pdftex.def Info: ../figures/fig_t2_pca.png  used on input line 256.
 (pdftex.def)             Requested size: 266.03474pt x 95.01294pt.
- [5 <../figures/fig_t2_pca.png>]
-<../figures/fig_t3_pca.png, id=148, 1011.78pt x 361.35pt>
+<../figures/fig_t3_pca.png, id=139, 1011.78pt x 361.35pt>
 File: ../figures/fig_t3_pca.png Graphic file (type png)
 <use ../figures/fig_t3_pca.png>
-Package pdftex.def Info: ../figures/fig_t3_pca.png  used on input line 289.
+Package pdftex.def Info: ../figures/fig_t3_pca.png  used on input line 285.
 (pdftex.def)             Requested size: 266.03474pt x 95.01294pt.
-<../figures/fig_comparaison_globale.png, id=149, 1076.3412pt x 367.6134pt>
+ [5 <../figures/fig_t2_pca.png> <../figures/fig_t3_pca.png>]
+<../figures/fig_comparaison_globale.png, id=151, 1076.3412pt x 367.6134pt>
 File: ../figures/fig_comparaison_globale.png Graphic file (type png)
 <use ../figures/fig_comparaison_globale.png>
-Package pdftex.def Info: ../figures/fig_comparaison_globale.png  used on input line 301.
+Package pdftex.def Info: ../figures/fig_comparaison_globale.png  used on input line 297.
 (pdftex.def)             Requested size: 483.69687pt x 165.20572pt.
-<../figures/fig_confusion_all.png, id=150, 937.101pt x 300.6432pt>
+<../figures/fig_confusion_all.png, id=152, 937.101pt x 300.6432pt>
 File: ../figures/fig_confusion_all.png Graphic file (type png)
 <use ../figures/fig_confusion_all.png>
-Package pdftex.def Info: ../figures/fig_confusion_all.png  used on input line 307.
+Package pdftex.def Info: ../figures/fig_confusion_all.png  used on input line 303.
 (pdftex.def)             Requested size: 362.77264pt x 116.38335pt.
- [6 <../figures/fig_t3_pca.png> <../figures/fig_comparaison_globale.png>] [7 <../figures/fig_confusion_all.png>] (./rapport.aux)
+ [6 <../figures/fig_comparaison_globale.png> <../figures/fig_confusion_all.png>] [7] (./rapport.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-02-20>
  ***********
 Package rerunfilecheck Info: File `rapport.out' has not changed.
-(rerunfilecheck)             Checksum: 2BCD664B30F815E7F839B0B6D626C489;2805.
+(rerunfilecheck)             Checksum: 93E90B72C4F4A8E8FD3BF72B85888365;2846.
  ) 
 Here is how much of TeX's memory you used:
- 14707 strings out of 474116
- 235390 string characters out of 5743682
+ 14705 strings out of 474116
+ 235367 string characters out of 5743682
  1944187 words of memory out of 5000000
- 36850 multiletter control sequences out of 15000+600000
+ 36848 multiletter control sequences out of 15000+600000
  568587 words of font info for 52 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,12n,79p,618b,573s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx0800.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx0900.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm0900.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfti1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfxc0900.pfb>
-Output written on rapport.pdf (8 pages, 1101167 bytes).
+ 75i,13n,79p,569b,573s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx0800.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx0900.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm0900.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfti1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></usr/local/texlive/2024/texmf-dist/fonts/type1/public/cm-super/sfxc0900.pfb>
+Output written on rapport.pdf (8 pages, 1108286 bytes).
 PDF statistics:
- 237 PDF objects out of 1000 (max. 8388607)
- 181 compressed objects within 2 object streams
+ 241 PDF objects out of 1000 (max. 8388607)
+ 183 compressed objects within 2 object streams
  41 named destinations out of 1000 (max. 500000)
  174 words of extra memory for PDF output out of 10000 (max. 10000000)
 
