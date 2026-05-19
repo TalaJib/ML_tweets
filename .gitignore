@@ -1,5 +1,15 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
-.vscode/
 .ipynb_checkpoints/
+
+# Éditeurs
+.vscode/
+
+# Claude / Ruflo
+.claude/
+.claude-flow/
+.mcp.json
+CLAUDE.md
+ruvector.db
